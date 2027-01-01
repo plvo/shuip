@@ -45,7 +45,7 @@ Never mix the two in one project.
 ## Categories
 
 - **components** — standalone UI: dialogs, buttons, theme toggle (e.g. `side-dialog`, `confirmation-dialog`, `copy-button`, `theme-button`).
-- **blocks** — composed multi-part UI (e.g. `kanban`, `responsive-dialog`, `title-section`).
+- **blocks** — composed multi-part UI (e.g. `kanban`, `release-notes`, `responsive-dialog`, `title-section`).
 - **react-hook-form** (`rhf-`) — form fields wired to react-hook-form via typed lenses.
 - **tanstack-form** (`tsf-`) — form fields wired to tanstack-form via context.
 - **tanstack-query** (`tsq-`) — data-fetching helpers (e.g. `query-boundary`).
