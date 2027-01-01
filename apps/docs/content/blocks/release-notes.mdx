@@ -81,6 +81,9 @@ Keep one file per version, named after it, such as `release-notes/2.4.0.json`:
 - `type` is `new`, `improved` or `fixed`.
 - `title` and `text` are written for the people who use the product, not for the people who build it.
 - `permissions` says who may read the point, in the keys of your project. The block never receives it.
+  - A reader needs **every** key listed, not just one of them.
+  - An **empty list publishes the point to every reader**.
+  - Always write the field. An empty list is a choice its author makes, never a default: while the key of a restricted point is undecided, leave the point out.
 
 Write no point for the fix of a security flaw, of a data leak or of an access that was too wide, not even reworded. Have a person reread each note before it is published.
 
@@ -106,7 +109,17 @@ function notesFor(allNotes: NoteFile[], granted: Set<string>): ReleaseNote[] {
 
 ### The last version read, per account
 
-Store on the account the highest version its owner has read, so that it follows them from one device to another. When the page is opened, record the newest version listed. The entry is `unread` while a version the reader may read is above the stored one. Compare versions as numbers, so that `2.10.0` comes after `2.9.0`:
+Store on the account the highest version its owner has read, so that it follows them from one device to another. When the page is opened, record the highest version the page was served with, **those whose points were all hidden from the reader included**. Only the server knows it: have it send the version of the first file, read before the filter, along with the notes:
+
+```ts
+function releaseNotesPage(allNotes: NoteFile[], granted: Set<string>) {
+  return { latest: allNotes[0]?.version, notes: notesFor(allNotes, granted) };
+}
+```
+
+If the page recorded the newest version listed instead, a newer version hidden from a reader would come back as unread the day they gain the permission, long after they first opened the page.
+
+The entry is `unread` while a version the reader may read is above the stored one. Compare versions as numbers, so that `2.10.0` comes after `2.9.0`:
 
 ```ts
 const isNewer = (version: string, read: string) => version.localeCompare(read, 'en', { numeric: true }) > 0;
