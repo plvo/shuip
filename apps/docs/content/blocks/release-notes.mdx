@@ -47,7 +47,7 @@ import { ReleaseNoteMenuEntry, ReleaseNoteTimeline } from '@/components/block/sh
 `formatDate` receives the calendar date of a version, `YYYY-MM-DD`. Format it in UTC, or a reader west of Greenwich sees the day before:
 
 ```ts
-const dateFormat = new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeZone: 'UTC' });
+const dateFormat = new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC' });
 const formatDate = (date: string) => dateFormat.format(new Date(date));
 ```
 

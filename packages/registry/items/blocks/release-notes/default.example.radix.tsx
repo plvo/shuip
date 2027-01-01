@@ -4,11 +4,11 @@ import { type ReleaseNote, ReleaseNoteTimeline } from '@/components/block/shuip/
 
 const LABELS = {
   version: 'Version',
-  types: { new: 'Nouveau', improved: 'Amélioré', fixed: 'Corrigé' },
-  empty: 'Aucune nouveauté pour le moment.',
-  loadOlder: 'Voir les versions précédentes',
-  loadingOlder: 'Chargement des versions précédentes...',
-  olderFailed: 'Les versions précédentes n’ont pas pu être chargées.',
+  types: { new: 'New', improved: 'Improved', fixed: 'Fixed' },
+  empty: 'No release notes yet.',
+  loadOlder: 'Show older versions',
+  loadingOlder: 'Loading older versions...',
+  olderFailed: 'Older versions could not be loaded.',
 };
 
 const NOTES: ReleaseNote[] = [
@@ -18,13 +18,13 @@ const NOTES: ReleaseNote[] = [
     points: [
       {
         type: 'new',
-        title: 'Réserver un livre depuis sa fiche',
-        text: 'Un bouton sur la fiche met le livre de côté pendant trois jours.',
+        title: 'Reserve a book from its page',
+        text: 'A button sets the book aside for three days.',
       },
       {
         type: 'improved',
-        title: 'Une recherche plus tolérante',
-        text: 'Une faute de frappe dans un titre ne vide plus la liste des résultats.',
+        title: 'A more forgiving search',
+        text: 'A typo in a title no longer empties the results.',
       },
     ],
   },
@@ -34,14 +34,14 @@ const NOTES: ReleaseNote[] = [
     points: [
       {
         type: 'fixed',
-        title: 'Les prêts rendus quittent la liste',
-        text: 'Un livre rendu n’est plus affiché parmi les prêts en cours.',
+        title: 'Returned books leave your loans',
+        text: 'A book you have returned no longer shows among your current loans.',
       },
     ],
   },
 ];
 
-const dateFormat = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long', timeZone: 'UTC' });
+const dateFormat = new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC' });
 const formatDate = (date: string) => dateFormat.format(new Date(date));
 
 export default function ReleaseNotesExample() {

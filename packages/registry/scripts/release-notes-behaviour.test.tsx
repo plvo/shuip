@@ -16,30 +16,30 @@ type Older = NonNullable<TimelineProps['older']>;
 
 const LABELS: TimelineProps['labels'] = {
   version: 'Version',
-  types: { new: 'Nouveau', improved: 'Amélioré', fixed: 'Corrigé' },
-  empty: 'Rien de neuf.',
-  loadOlder: 'Voir plus',
-  loadingOlder: 'Chargement...',
-  olderFailed: 'Échec du chargement.',
+  types: { new: 'New', improved: 'Improved', fixed: 'Fixed' },
+  empty: 'Nothing new.',
+  loadOlder: 'Show more',
+  loadingOlder: 'Loading...',
+  olderFailed: 'Loading failed.',
 };
 
 const NOTES: TimelineProps['notes'] = [
   {
     version: '1.5.0',
     date: '2027-02-15',
-    points: [{ type: 'fixed', title: 'Un tri juste', text: 'Les titres sont rangés dans l’ordre.' }],
+    points: [{ type: 'fixed', title: 'A fair sort', text: 'Titles are listed in order.' }],
   },
   {
     version: '1.4.0',
     date: '2027-01-01',
     points: [
-      { type: 'new', title: 'Réserver un livre', text: 'La fiche porte un bouton.' },
-      { type: 'improved', title: 'Une recherche plus souple', text: 'Une faute de frappe est tolérée.' },
+      { type: 'new', title: 'Reserve a book', text: 'The page has a button.' },
+      { type: 'improved', title: 'A looser search', text: 'A typo is tolerated.' },
     ],
   },
 ];
 
-const formatDate = (date: string) => `le ${date}`;
+const formatDate = (date: string) => `on ${date}`;
 
 const reactMount = createReactMount();
 const loaded = new Map<Variant, Loaded>();
@@ -144,7 +144,7 @@ describe.each(VARIANTS)('the release notes in the %s variant', (variant) => {
       const { errors } = await showTimeline();
 
       expect(textsOf(document, 'section h2')).toEqual(['Version 1.5.0', 'Version 1.4.0']);
-      expect(textsOf(document, 'section time')).toEqual(['le 2027-02-15', 'le 2027-01-01']);
+      expect(textsOf(document, 'section time')).toEqual(['on 2027-02-15', 'on 2027-01-01']);
       expect([...document.querySelectorAll('time')].map((time) => time.getAttribute('datetime'))).toEqual([
         '2027-02-15',
         '2027-01-01',
@@ -165,13 +165,10 @@ describe.each(VARIANTS)('the release notes in the %s variant', (variant) => {
       await showTimeline();
       const [latest, previous] = document.querySelectorAll('section');
 
-      expect(textsOf(latest as Element, 'li h3')).toEqual(['Un tri juste']);
-      expect(textsOf(previous as Element, 'li h3')).toEqual(['Réserver un livre', 'Une recherche plus souple']);
-      expect(textsOf(document, 'li [data-slot="badge"]')).toEqual(['Corrigé', 'Nouveau', 'Amélioré']);
-      expect(textsOf(previous as Element, 'li p')).toEqual([
-        'La fiche porte un bouton.',
-        'Une faute de frappe est tolérée.',
-      ]);
+      expect(textsOf(latest as Element, 'li h3')).toEqual(['A fair sort']);
+      expect(textsOf(previous as Element, 'li h3')).toEqual(['Reserve a book', 'A looser search']);
+      expect(textsOf(document, 'li [data-slot="badge"]')).toEqual(['Fixed', 'New', 'Improved']);
+      expect(textsOf(previous as Element, 'li p')).toEqual(['The page has a button.', 'A typo is tolerated.']);
     });
 
     test('reads each point from its title, which its type follows', async () => {
@@ -268,8 +265,8 @@ describe.each(VARIANTS)('the release notes in the %s variant', (variant) => {
       const entry: ReactElement = createElement(ReleaseNoteMenuEntry, {
         href: '/release-notes',
         icon: createElement('svg', { 'data-testid': 'icon' }),
-        label: 'Nouveautés',
-        unreadLabel: 'Nouveautés, non lu',
+        label: "What's new",
+        unreadLabel: "What's new, unread",
         ...props,
       });
       await render(
@@ -300,7 +297,7 @@ describe.each(VARIANTS)('the release notes in the %s variant', (variant) => {
       expect(document.querySelectorAll('a')).toHaveLength(1);
       expect(link().getAttribute('href')).toBe('/release-notes');
       expect(link().querySelector('[data-testid="icon"]')).not.toBeNull();
-      expect(nameOfLink()).toBe('Nouveautés');
+      expect(nameOfLink()).toBe("What's new");
       expect(dot()).toBeNull();
       expect(errors).toEqual([]);
     });
@@ -311,7 +308,7 @@ describe.each(VARIANTS)('the release notes in the %s variant', (variant) => {
     ])('with the sidebar %s, carries a dot that its name announces', async (_, folded) => {
       await showEntry({ unread: true }, { folded });
 
-      expect(nameOfLink()).toBe('Nouveautés, non lu');
+      expect(nameOfLink()).toBe("What's new, unread");
       expect(dot()).not.toBeNull();
       expect(dot()?.getAttribute('aria-hidden')).toBe('true');
     });
@@ -331,7 +328,7 @@ describe.each(VARIANTS)('the release notes in the %s variant', (variant) => {
 
       expect(link().getAttribute('data-router')).toBe('project');
       expect(link().getAttribute('href')).toBe('/release-notes');
-      expect(nameOfLink()).toBe('Nouveautés, non lu');
+      expect(nameOfLink()).toBe("What's new, unread");
     });
   });
 });

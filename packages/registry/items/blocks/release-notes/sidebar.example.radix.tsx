@@ -27,8 +27,8 @@ export default function ReleaseNoteMenuEntryExample() {
             <ReleaseNoteMenuEntry
               href='#release-notes'
               icon={<Megaphone />}
-              label='Nouveautés'
-              unreadLabel='Nouveautés, non lu'
+              label="What's new"
+              unreadLabel="What's new, unread"
               unread={unread}
             />
           </SidebarMenu>
@@ -37,7 +37,7 @@ export default function ReleaseNoteMenuEntryExample() {
       <div className='flex flex-col items-start gap-4 p-4'>
         <SidebarTrigger />
         <Button variant='outline' onClick={() => setUnread((value) => !value)}>
-          {unread ? 'Marquer comme lu' : 'Marquer comme non lu'}
+          {unread ? 'Mark as read' : 'Mark as unread'}
         </Button>
       </div>
     </SidebarProvider>

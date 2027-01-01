@@ -6,11 +6,11 @@ import { type ReleaseNote, ReleaseNoteTimeline } from '@/components/block/shuip/
 
 const LABELS = {
   version: 'Version',
-  types: { new: 'Nouveau', improved: 'Amélioré', fixed: 'Corrigé' },
-  empty: 'Aucune nouveauté pour le moment.',
-  loadOlder: 'Voir les versions précédentes',
-  loadingOlder: 'Chargement des versions précédentes...',
-  olderFailed: 'Les versions précédentes n’ont pas pu être chargées.',
+  types: { new: 'New', improved: 'Improved', fixed: 'Fixed' },
+  empty: 'No release notes yet.',
+  loadOlder: 'Show older versions',
+  loadingOlder: 'Loading older versions...',
+  olderFailed: 'Older versions could not be loaded.',
 };
 
 const NOTES: ReleaseNote[] = [
@@ -20,8 +20,8 @@ const NOTES: ReleaseNote[] = [
     points: [
       {
         type: 'new',
-        title: 'Un rappel avant la date de retour',
-        text: 'Un e-mail part deux jours avant la fin d’un prêt.',
+        title: 'A reminder before the due date',
+        text: 'An email goes out two days before a loan ends.',
       },
     ],
   },
@@ -31,8 +31,8 @@ const NOTES: ReleaseNote[] = [
     points: [
       {
         type: 'improved',
-        title: 'Des couvertures plus nettes',
-        text: 'Les couvertures restent lisibles sur les grands écrans.',
+        title: 'Sharper book covers',
+        text: 'Covers stay crisp on large screens.',
       },
     ],
   },
@@ -42,14 +42,14 @@ const NOTES: ReleaseNote[] = [
     points: [
       {
         type: 'new',
-        title: 'Vos listes de lecture',
-        text: 'Rangez les livres à lire dans des listes à vous.',
+        title: 'Your own reading lists',
+        text: 'Sort the books you want to read into your own lists.',
       },
     ],
   },
 ];
 
-const dateFormat = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long', timeZone: 'UTC' });
+const dateFormat = new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC' });
 const formatDate = (date: string) => dateFormat.format(new Date(date));
 
 export default function OlderReleaseNotesExample() {
