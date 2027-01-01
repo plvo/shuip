@@ -174,6 +174,18 @@ describe.each(VARIANTS)('the release notes in the %s variant', (variant) => {
       ]);
     });
 
+    test('reads each point from its title, which its type follows', async () => {
+      await showTimeline();
+
+      const points = [...document.querySelectorAll('li')];
+      expect(points).toHaveLength(3);
+      for (const point of points) {
+        const title = point.querySelector('h3') as Element;
+        const type = point.querySelector('[data-slot="badge"]') as Element;
+        expect(title.compareDocumentPosition(type) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      }
+    });
+
     test('says that there is nothing to list, and nothing else', async () => {
       await showTimeline({ notes: [] });
 

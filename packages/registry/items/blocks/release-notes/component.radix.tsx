@@ -80,14 +80,18 @@ function VersionSection({
       </header>
       <ul className='divide-y'>
         {points.map(({ type, title, text }) => (
-          <li key={`${title}\n${text}`} className='grid gap-2 p-4 md:grid-cols-[6rem_minmax(0,1fr)] md:gap-4 md:px-6'>
-            <Badge variant='outline' className='mt-0.5 self-start justify-self-start'>
+          <li
+            key={`${title}\n${text}`}
+            className='grid gap-y-1 break-words p-4 md:grid-cols-[6rem_minmax(0,1fr)] md:gap-x-4 md:px-6'
+          >
+            <h3 className='font-medium md:col-start-2'>{title}</h3>
+            <Badge
+              variant='outline'
+              className='justify-self-start md:col-start-1 md:row-span-2 md:row-start-1 md:mt-0.5 md:self-start'
+            >
               {labels.types[type]}
             </Badge>
-            <div className='space-y-1 break-words'>
-              <h3 className='font-medium'>{title}</h3>
-              <p className='max-w-prose text-muted-foreground'>{text}</p>
-            </div>
+            <p className='max-w-prose text-muted-foreground md:col-start-2'>{text}</p>
           </li>
         ))}
       </ul>
@@ -170,7 +174,7 @@ export function ReleaseNoteMenuEntry({
         <span
           aria-hidden
           data-slot='unread-dot'
-          className='pointer-events-none absolute top-3 right-3 size-2 rounded-full bg-sidebar-accent-foreground group-data-[collapsible=icon]:top-0.5 group-data-[collapsible=icon]:right-0.5 group-data-[collapsible=icon]:ring-2 group-data-[collapsible=icon]:ring-sidebar'
+          className='pointer-events-none absolute top-3 right-3 size-2 rounded-full bg-sidebar-foreground peer-hover/menu-button:bg-sidebar-accent-foreground peer-aria-[current=page]/menu-button:bg-sidebar-accent-foreground group-data-[collapsible=icon]:top-0.5 group-data-[collapsible=icon]:right-0.5 group-data-[collapsible=icon]:ring-2 group-data-[collapsible=icon]:ring-sidebar'
         />
       )}
     </SidebarMenuItem>
