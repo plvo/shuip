@@ -51,10 +51,12 @@ let observers: ObserverOfTheTest[] = [];
 
 class ObserverOfTheTest {
   isConnected = false;
+  target: Element | undefined;
   constructor(private readonly onChange: (entries: { isIntersecting: boolean }[]) => void) {
     observers.push(this);
   }
-  observe() {
+  observe(target: Element) {
+    this.target = target;
     this.isConnected = true;
   }
   disconnect() {
@@ -205,36 +207,45 @@ describe.each(VARIANTS)('the release notes in the %s variant', (variant) => {
       expect(calls).toEqual(['load']);
     });
 
-    test('says that older versions are loading, and asks for nothing more meanwhile', async () => {
-      const { value, calls } = older({ isLoading: true });
-      await showTimeline({ older: value });
+    test('watches the end of the list, which holds the status and the button', async () => {
+      await showTimeline({ older: older().value });
 
-      expect(status()).toBe(LABELS.loadingOlder);
-      expect(watching()).toHaveLength(0);
-      await click(olderButton());
-      expect(calls).toEqual([]);
+      expect(watching()).toHaveLength(1);
+      const end = watching()[0]?.target;
+      expect(end?.contains(olderButton() ?? null)).toBe(true);
+      expect(end?.contains(document.querySelector('[role="status"]'))).toBe(true);
+      expect(end?.querySelector('section')).toBeNull();
     });
 
-    test('says that older versions failed to load, and asks again by the button alone', async () => {
-      const { value, calls } = older({ hasFailed: true });
-      await showTimeline({ older: value });
-
-      expect(status()).toBe(LABELS.olderFailed);
-      expect(watching()).toHaveLength(0);
-      await click(olderButton());
-      expect(calls).toEqual(['load']);
-    });
-
-    test('watches the end of the list again once a load is over', async () => {
+    test('says that older versions are loading, and asks for nothing more until they are there', async () => {
       const { value, calls } = older();
       const { show } = await showTimeline({ older: value });
 
       await show({ older: { ...value, isLoading: true } });
+      expect(status()).toBe(LABELS.loadingOlder);
+      expect(watching()).toHaveLength(0);
+      await click(olderButton());
+      expect(calls).toEqual([]);
+
       await show({ older: value });
       expect(status()).toBe('');
+      expect(watching()).toHaveLength(1);
       await reportEnd(true);
-
       expect(calls).toEqual(['load']);
+    });
+
+    test('says that older versions failed to load, and asks again by the button alone', async () => {
+      const { value, calls } = older();
+      const { show } = await showTimeline({ older: value });
+
+      await show({ older: { ...value, hasFailed: true } });
+      expect(status()).toBe(LABELS.olderFailed);
+      expect(watching()).toHaveLength(0);
+      await click(olderButton());
+      expect(calls).toEqual(['load']);
+
+      await show({ older: value });
+      expect(watching()).toHaveLength(1);
     });
   });
 
