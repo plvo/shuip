@@ -174,7 +174,7 @@ export function ReleaseNoteMenuEntry({
         <span
           aria-hidden
           data-slot='unread-dot'
-          className='pointer-events-none absolute top-3 right-3 size-2 rounded-full bg-sidebar-foreground peer-hover/menu-button:bg-sidebar-accent-foreground peer-aria-[current=page]/menu-button:bg-sidebar-accent-foreground group-data-[collapsible=icon]:top-0.5 group-data-[collapsible=icon]:right-0.5 group-data-[collapsible=icon]:ring-2 group-data-[collapsible=icon]:ring-sidebar'
+          className='pointer-events-none absolute top-3 right-3 size-2 rounded-full bg-sidebar-foreground peer-hover/menu-button:bg-sidebar-accent-foreground peer-aria-[current=page]/menu-button:bg-sidebar-accent-foreground group-data-[collapsible=icon]:top-0.5 group-data-[collapsible=icon]:right-0.5 group-data-[collapsible=icon]:ring-2 group-data-[collapsible=icon]:ring-sidebar peer-hover/menu-button:ring-sidebar-accent peer-aria-[current=page]/menu-button:ring-sidebar-accent'
         />
       )}
     </SidebarMenuItem>
