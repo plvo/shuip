@@ -8,8 +8,10 @@ import {
   buildComponentsConfig,
   declaredFiles,
   diffDeclared,
+  HOOKS,
   mirrorInstalledFiles,
   PRIMITIVES,
+  planHooks,
   planSet,
   SETS,
 } from './sync-primitives';
@@ -160,6 +162,29 @@ describe('planSet', () => {
   test('both sets declare the same primitives', () => {
     expect(planSet(setFor('base-vega')).declared).toEqual(declaredFiles(PRIMITIVES));
     expect(planSet(setFor('radix-vega')).declared).toEqual(declaredFiles(PRIMITIVES));
+  });
+});
+
+describe('planHooks', () => {
+  test('mirrors the hooks the primitives import into the hooks folder, whatever the set', () => {
+    for (const set of SETS) {
+      expect(planHooks(set, '/src')).toEqual({
+        style: set.style,
+        declared: HOOKS.map((name) => `${name}.ts`),
+        target: '/src/hooks',
+      });
+    }
+  });
+
+  test('every hook a vendored primitive imports is declared', async () => {
+    const imported = new Set<string>();
+    for (const { target } of SETS.map((set) => planSet(set))) {
+      for (const file of await fs.readdir(target)) {
+        const source = await fs.readFile(path.join(target, file), 'utf-8');
+        for (const [, hook] of source.matchAll(/from ["']@\/hooks\/([^"']+)["']/g)) imported.add(hook as string);
+      }
+    }
+    expect([...imported].sort()).toEqual([...HOOKS].sort());
   });
 });
 

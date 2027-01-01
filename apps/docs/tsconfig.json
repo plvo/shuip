@@ -8,6 +8,7 @@
       "@/components/block/shuip/*": ["../../packages/registry/stubs/blocks/*"],
       "@/components/ui/*": ["../../packages/ui/src/components/ui/*"],
       "@/components/ui-base/*": ["../../packages/ui/src/components/ui-base/*"],
+      "@/hooks/*": ["../../packages/ui/src/hooks/*"],
       "@/lib/utils": ["../../packages/ui/src/lib/utils"],
       "@/lib/time": ["../../packages/registry/items/lib/time/time"],
       "@/actions/shuip/places": ["../../packages/registry/items/react-hook-form/address-field/extras/places.action"],
