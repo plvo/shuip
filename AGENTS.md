@@ -21,6 +21,7 @@ apps/docs/                     Next.js site (registry endpoints, MDX content, st
 packages/ui/                   Vendored shadcn primitives + base.css (cross-package @source rules)
   src/components/ui/             radix-vega set (synced, never hand-edited)
   src/components/ui-base/        base-vega set (synced, Base UI; `bun run --filter @repo/ui typecheck:base`)
+  src/hooks/                     Hooks the primitives import (synced, never hand-edited)
   scripts/sync-primitives.ts     Declares the primitive list and refreshes both sets via the shadcn CLI
 packages/registry/             SOURCE OF TRUTH for published items
   items/<cat>/<name>/            See "Registry items" below
