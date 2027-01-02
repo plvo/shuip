@@ -151,6 +151,22 @@
       ]
     },
     {
+      "name": "release-notes",
+      "type": "registry:block",
+      "files": [
+        {
+          "path": "./items/blocks/release-notes/component.radix.tsx",
+          "type": "registry:block",
+          "target": "./components/block/shuip/release-notes.tsx"
+        }
+      ],
+      "registryDependencies": [
+        "badge",
+        "button",
+        "sidebar"
+      ]
+    },
+    {
       "name": "responsive-dialog",
       "type": "registry:block",
       "files": [

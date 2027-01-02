@@ -3,7 +3,8 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 
 const UI_PKG = path.resolve(import.meta.dir, '..');
-const COMPONENTS_DIR = path.join(UI_PKG, 'src', 'components');
+const SOURCE_DIR = path.join(UI_PKG, 'src');
+const COMPONENTS_DIR = path.join(SOURCE_DIR, 'components');
 
 /**
  * Primitives vendored from the official shadcn registry. Transitive primitives
@@ -28,11 +29,17 @@ export const PRIMITIVES = [
   'radio-group',
   'select',
   'separator',
+  'sheet',
+  'sidebar',
+  'skeleton',
   'table',
   'tabs',
   'textarea',
   'tooltip',
 ];
+
+/** Hooks the primitives import. Both sets receive the same files. */
+export const HOOKS = ['use-mobile'];
 
 export interface PrimitiveSet {
   /** Official shadcn style the set is fetched from. */
@@ -185,6 +192,12 @@ export const planSet = (set: PrimitiveSet, componentsDir = COMPONENTS_DIR): SetP
   target: path.join(componentsDir, set.dir),
 });
 
+export const planHooks = (set: PrimitiveSet, sourceDir = SOURCE_DIR): SetPlan => ({
+  style: set.style,
+  declared: HOOKS.map((name) => `${name}.ts`),
+  target: path.join(sourceDir, 'hooks'),
+});
+
 /**
  * Checks the installed files against the declared list, then mirrors them into the target.
  * Nothing is written when the check fails.
@@ -200,6 +213,8 @@ const syncSet = async (set: PrimitiveSet) => {
     const installedDir = path.join(project, 'src', 'components', set.dir);
     const { written, removed } = await applyPlan(planSet(set), installedDir);
     console.log(`[sync-primitives] ${set.style} -> src/components/${set.dir}: ${written} written, ${removed} removed`);
+    const hooks = await applyPlan(planHooks(set), path.join(project, 'src', 'hooks'));
+    console.log(`[sync-primitives] ${set.style} -> src/hooks: ${hooks.written} written, ${hooks.removed} removed`);
   } finally {
     await fs.rm(project, { recursive: true, force: true });
   }

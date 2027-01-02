@@ -18,8 +18,8 @@ export interface BaseVariant {
   warnings: string[];
 }
 
-// Base UI triggers that render any element and so have no `nativeButton` prop.
-const TRIGGERS_WITHOUT_NATIVE_BUTTON = new Set(['TooltipTrigger', 'HoverCardTrigger']);
+// Base UI triggers, and the shadcn sidebar button, that render any element and so have no `nativeButton` prop.
+const WITHOUT_NATIVE_BUTTON = new Set(['TooltipTrigger', 'HoverCardTrigger', 'SidebarMenuButton']);
 const LINK_TAGS = new Set(['a', 'Link']);
 const BUTTON_TAG = /^button$|Button$/;
 
@@ -117,7 +117,7 @@ export const toBaseVariant = (source: string): BaseVariant => {
     const childTag = childOpening.tagName.getText(file);
     const childAttributes = childOpening.attributes.properties.map((attribute) => emit(attribute).trim());
     const childChildren = ts.isJsxElement(child) ? child.children.map(emit).join('') : '';
-    const needsNativeButton = !BUTTON_TAG.test(childTag) && !TRIGGERS_WITHOUT_NATIVE_BUTTON.has(parentTag);
+    const needsNativeButton = !BUTTON_TAG.test(childTag) && !WITHOUT_NATIVE_BUTTON.has(parentTag);
     if (needsNativeButton && LINK_TAGS.has(childTag)) {
       warnings.push(
         `line ${lineOf(element)}: <${parentTag}> renders <${childTag}> with nativeButton={false}, which Base UI discourages for links; use buttonVariants on a plain anchor`,

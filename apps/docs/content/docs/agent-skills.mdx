@@ -105,7 +105,7 @@ Never mix the two in one project.
 ## Categories
 
 - **components** — standalone UI: dialogs, buttons, theme toggle (e.g. `side-dialog`, `confirmation-dialog`, `copy-button`, `theme-button`).
-- **blocks** — composed multi-part UI (e.g. `kanban`, `responsive-dialog`, `title-section`).
+- **blocks** — composed multi-part UI (e.g. `kanban`, `release-notes`, `responsive-dialog`, `title-section`).
 - **react-hook-form** (`rhf-`) — form fields wired to react-hook-form via typed lenses.
 - **tanstack-form** (`tsf-`) — form fields wired to tanstack-form via context.
 - **tanstack-query** (`tsq-`) — data-fetching helpers (e.g. `query-boundary`).
@@ -158,6 +158,7 @@ description: Use when choosing which shuip item fits a need, or composing shuip 
 
 **blocks**
 - `kanban`
+- `release-notes`
 - `responsive-dialog`
 - `title-section`
 
@@ -205,6 +206,7 @@ description: Use when choosing which shuip item fits a need, or composing shuip 
 
 - `responsive-dialog` composes `side-dialog`; installing it resolves the dependency.
 - `confirmation-dialog` for destructive-action confirmation; `side-dialog` for sheet-style panels.
+- `release-notes` displays a changelog for the users of a product: `ReleaseNoteTimeline` (the versions and their points) and `ReleaseNoteMenuEntry` (the sidebar entry and its unread dot). Notes and labels come in as props: the project filters the points by permission on the server and remembers the last version read per account.
 - `query-boundary` wraps data-fetching subtrees so you don't hand-roll loading/error UI.
 - Form fields are never used alone — they compose inside a form. Use **shuip-forms**.
 

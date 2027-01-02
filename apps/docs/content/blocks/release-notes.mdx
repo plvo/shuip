@@ -1,0 +1,204 @@
+---
+title: Release Notes
+description: What each version of your product brought, as a list of versions and a sidebar entry that says when there is something unread.
+registryName: release-notes
+---
+
+import { TypeTable } from 'fumadocs-ui/components/type-table';
+
+## About
+
+The block displays release notes, and does nothing else: the notes and every word on screen come in as props. It fetches nothing, stores nothing and knows nothing of your users.
+
+- `ReleaseNoteTimeline` lists the versions, each with its date and its points. Give it `older` and it asks for the previous versions when the end of the list comes into view, or from the button there.
+- `ReleaseNoteMenuEntry` is an entry for the shadcn `Sidebar`, with a dot that its accessible name announces. The sidebar shows it open or folded to its icons.
+
+## Examples
+
+<ItemExamples registryName={'release-notes'} />
+
+## Usage
+
+```tsx
+import { Megaphone } from 'lucide-react';
+import Link from 'next/link';
+
+import { ReleaseNoteMenuEntry, ReleaseNoteTimeline } from '@/components/block/shuip/release-notes';
+
+<ReleaseNoteTimeline
+  notes={notes}
+  labels={labels}
+  formatDate={formatDate}
+  older={hasMore ? { isLoading, hasFailed, load } : undefined}
+/>
+
+// inside a <SidebarMenu>
+<ReleaseNoteMenuEntry
+  href='/release-notes'
+  linkComponent={Link}
+  icon={<Megaphone />}
+  label="What's new"
+  unreadLabel="What's new, unread"
+  unread={unread}
+  isActive={pathname === '/release-notes'}
+/>
+```
+
+`formatDate` receives the calendar date of a version, `YYYY-MM-DD`. Format it in UTC, or a reader west of Greenwich sees the day before:
+
+```ts
+const dateFormat = new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC' });
+const formatDate = (date: string) => dateFormat.format(new Date(date));
+```
+
+The block needs React 19.2 or later, and the tooltip of a folded sidebar needs the `TooltipProvider` that shadcn's sidebar asks for.
+
+## The format of a note
+
+Keep one file per version, named after it, such as `release-notes/2.4.0.json`:
+
+```json
+{
+  "date": "2027-03-09",
+  "points": [
+    {
+      "type": "new",
+      "title": "Reserve a book from its page",
+      "text": "A button sets the book aside for three days.",
+      "permissions": ["loans.create"]
+    },
+    {
+      "type": "improved",
+      "title": "A more forgiving search",
+      "text": "A typo in a title no longer empties the results.",
+      "permissions": []
+    }
+  ]
+}
+```
+
+- `date` is the day of the version, `YYYY-MM-DD`.
+- `type` is `new`, `improved` or `fixed`.
+- `title` and `text` are written for the people who use the product, not for the people who build it.
+- `permissions` says who may read the point, in the keys of your project. The block never receives it.
+  - A reader needs **every** key listed, not just one of them.
+  - An **empty list publishes the point to every reader**.
+  - Always write the field. An empty list is a choice its author makes, never a default: while the key of a restricted point is undecided, leave the point out.
+
+Write no point for the fix of a security flaw, of a data leak or of an access that was too wide, not even reworded. Have a person reread each note before it is published.
+
+## What your project wires
+
+### The filter by permission, on the server
+
+Keep only the points the reader may read **on the server**. Whatever reaches the browser can be read there, whether the page displays it or not.
+
+```ts
+import type { ReleaseNote } from '@/components/block/shuip/release-notes';
+
+/** `allNotes` is the content of the files, latest version first. */
+function notesFor(allNotes: NoteFile[], granted: Set<string>): ReleaseNote[] {
+  return allNotes.flatMap(({ version, date, points }) => {
+    const readable = points
+      .filter(({ permissions }) => permissions.every((key) => granted.has(key)))
+      .map(({ type, title, text }) => ({ type, title, text }));
+    return readable.length === 0 ? [] : [{ version, date, points: readable }];
+  });
+}
+```
+
+### The last version read, per account
+
+Store on the account the highest version its owner has read, so that it follows them from one device to another. When the page is opened, record the highest version the page was served with, **those whose points were all hidden from the reader included**. Only the server knows it: have it send the version of the first file, read before the filter, along with the notes:
+
+```ts
+function releaseNotesPage(allNotes: NoteFile[], granted: Set<string>) {
+  return { latest: allNotes[0]?.version, notes: notesFor(allNotes, granted) };
+}
+```
+
+If the page recorded the newest version listed instead, a newer version hidden from a reader would come back as unread the day they gain the permission, long after they first opened the page.
+
+The entry is `unread` while a version the reader may read is above the stored one. Compare versions as numbers, so that `2.10.0` comes after `2.9.0`:
+
+```ts
+const isNewer = (version: string, read: string) => version.localeCompare(read, 'en', { numeric: true }) > 0;
+```
+
+## ReleaseNoteTimeline Props
+
+<TypeTable
+  type={{
+    notes: {
+      description: 'The versions, shown in the order given. Each is { version, date, points: { type, title, text }[] }.',
+      type: 'readonly ReleaseNote[]',
+      required: true,
+    },
+    labels: {
+      description:
+        'Every word of the list: version, types (new, improved, fixed), empty, loadOlder, loadingOlder and olderFailed.',
+      type: 'ReleaseNoteTimelineLabels',
+      required: true,
+    },
+    formatDate: {
+      description: 'Formats the date of a version.',
+      type: '(date: string) => string',
+      required: true,
+    },
+    older: {
+      description:
+        'Given while there are older versions. load is never called while isLoading. After hasFailed, only the button calls it again.',
+      type: '{ isLoading: boolean; hasFailed: boolean; load: () => void }',
+    },
+    className: {
+      description: 'Classes of the list, to fit it to your page.',
+      type: 'string',
+    },
+  }}
+/>
+
+## ReleaseNoteMenuEntry Props
+
+<TypeTable
+  type={{
+    href: {
+      description: 'Address of the release notes page.',
+      type: 'string',
+      required: true,
+    },
+    linkComponent: {
+      description: 'The link of your router, such as next/link.',
+      type: "React.ElementType",
+      default: "'a'",
+    },
+    icon: {
+      description: 'Icon of the entry, all that shows of it in a folded sidebar, beside the dot.',
+      type: 'React.ReactNode',
+      required: true,
+    },
+    label: {
+      description: 'Words of the entry, also its tooltip in a folded sidebar.',
+      type: 'string',
+      required: true,
+    },
+    unreadLabel: {
+      description: 'Accessible name of the entry while it carries its dot.',
+      type: 'string',
+      required: true,
+    },
+    unread: {
+      description: 'Shows the dot.',
+      type: 'boolean',
+      default: 'false',
+    },
+    isActive: {
+      description: 'Whether the release notes page is the one on screen.',
+      type: 'boolean',
+      default: 'false',
+    },
+    className: {
+      description: 'Classes of the sidebar button.',
+      type: 'string',
+    },
+  }}
+/>

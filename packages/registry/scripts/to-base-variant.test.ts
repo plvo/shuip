@@ -46,6 +46,15 @@ describe('toBaseVariant', () => {
     expect(warnings).toEqual([]);
   });
 
+  test('does not put nativeButton on SidebarMenuButton, which does not take it', () => {
+    const input = lines('<SidebarMenuButton asChild>', "  <a href='/notes'>Notes</a>", '</SidebarMenuButton>');
+
+    const { code, warnings } = toBaseVariant(input);
+
+    expect(code).toBe("<SidebarMenuButton render={<a href='/notes' />}>Notes</SidebarMenuButton>\n");
+    expect(warnings).toEqual([]);
+  });
+
   test('closes the parent when the child has no children', () => {
     const input = lines('<DialogClose asChild>', '  <Button variant="ghost" />', '</DialogClose>');
 
